@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0xLyn77 · 瑞士海报风</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --ink: #0b0b0c;
+    --muted: #4a4a50;
+    --blue: #1d3cff;
+    --red: #ff4422;
+    --yellow: #ffd400;
+    --font: "Archivo", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --text-heading: clamp(2rem, 4.5vw, 3.75rem);
+    --text-body: 1.0625rem;
+    --text-sm: 0.875rem;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--white); color: var(--ink); font: 400 var(--text-body)/1.55 var(--font); overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  header { position: fixed; inset: 0 0 auto; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 20px clamp(20px, 3vw, 40px); mix-blend-mode: difference; color: #fff; }
+  .brand { font-weight: 900; font-stretch: 125%; font-size: 1.5rem; letter-spacing: -0.02em; }
+  header nav { display: flex; gap: 28px; font-weight: 600; font-size: var(--text-sm); }
+  header nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .hero { min-height: 100dvh; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 1fr auto auto; background: var(--blue); color: var(--white); position: relative; overflow: hidden; }
+  .shape { position: absolute; border-radius: 50%; background: var(--red); width: 46vw; aspect-ratio: 1; right: -12vw; top: -14vw; }
+  .shape2 { position: absolute; background: var(--yellow); width: 22vw; height: 22vw; left: 52%; bottom: 18%; transform: rotate(12deg); }
+  .hero h1 { grid-column: 1 / -1; grid-row: 2; position: relative; padding: 0 clamp(16px, 2.5vw, 36px); font-weight: 900; font-stretch: 125%; font-size: clamp(4rem, 15.5vw, 17rem); line-height: 0.82; letter-spacing: -0.05em; }
+  .hero h1 span { display: inline-block; transform: translateY(0); animation: rise 900ms var(--ease) both; }
+  .hero h1 span:nth-child(2) { animation-delay: 80ms; } .hero h1 span:nth-child(3) { animation-delay: 160ms; }
+  @keyframes rise { from { transform: translateY(40%); opacity: 0.2; } }
+  .hero .sub { grid-column: 1 / span 6; grid-row: 3; position: relative; padding: 28px clamp(16px, 2.5vw, 36px) 40px; font-size: 1.25rem; font-weight: 500; max-width: 34ch; }
+  .hero .cta { grid-column: 10 / span 3; grid-row: 3; align-self: end; justify-self: end; position: relative; margin: 0 clamp(16px, 2.5vw, 36px) 40px 0; background: var(--white); color: var(--ink); font-weight: 800; padding: 16px 28px; transition: transform 200ms var(--ease), background-color 160ms var(--ease); }
+  .hero .cta:hover { transform: translate(-4px, -4px); background: var(--yellow); }
+
+  .section { padding: clamp(64px, 9vw, 128px) clamp(16px, 2.5vw, 36px); }
+  .section h2 { font-weight: 900; font-stretch: 112%; font-size: var(--text-heading); line-height: 0.95; letter-spacing: -0.04em; margin-bottom: 48px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+  .tile { position: relative; padding: 28px; min-height: 320px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; transition: transform 240ms var(--ease); }
+  .tile:hover { transform: translateY(-6px); }
+  .tile h3 { font-weight: 900; font-stretch: 110%; font-size: var(--text-heading); line-height: 0.95; letter-spacing: -0.04em; position: relative; }
+  .tile p { max-width: 36ch; position: relative; font-weight: 500; }
+  .tile .meta { font-size: var(--text-sm); font-weight: 700; position: relative; font-variant-numeric: tabular-nums; }
+  .tile svg { position: absolute; right: -6%; top: -8%; width: min(46%, 300px); height: auto; transition: transform 400ms var(--ease); }
+  .tile:hover svg { transform: rotate(-8deg) scale(1.05); }
+  .t1 { grid-column: span 7; background: var(--red); color: var(--white); min-height: 420px; }
+  .t2 { grid-column: span 5; background: var(--yellow); }
+  .t3 { grid-column: span 5; background: var(--ink); color: var(--white); }
+  .t4 { grid-column: span 7; background: #eef0ff; color: var(--blue); }
+
+  .diary { background: var(--yellow); }
+  .diary-list { border-top: 3px solid var(--ink); }
+  .row { display: grid; grid-template-columns: 2fr 5fr 3fr; gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: 3px solid var(--ink); transition: background-color 160ms var(--ease), color 160ms var(--ease), padding 220ms var(--ease); }
+  .row:hover { background: var(--ink); color: var(--yellow); padding-inline: 16px; }
+  .row time { font-weight: 900; font-stretch: 125%; font-size: var(--text-heading); letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .row strong { font-weight: 800; font-size: 1.25rem; }
+  .row span { font-size: var(--text-sm); font-weight: 500; }
+
+  .about { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+  .about h2 { grid-column: 1 / span 5; }
+  .about div { grid-column: 7 / span 6; font-size: 1.25rem; font-weight: 500; }
+  .about div p + p { margin-top: 20px; }
+  .about ul { list-style: none; margin-top: 32px; border-top: 3px solid var(--ink); }
+  .about li { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--ink); font-size: var(--text-body); }
+  .about li b { font-weight: 800; }
+
+  footer { background: var(--ink); color: var(--white); padding: 48px clamp(16px, 2.5vw, 36px); display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 24px; }
+  footer .big { font-weight: 900; font-stretch: 125%; font-size: clamp(2.5rem, 8vw, 7rem); line-height: 0.85; letter-spacing: -0.05em; }
+  footer .big:hover { color: var(--yellow); }
+  footer small { font-size: var(--text-sm); color: #b9b9c0; }
+
+  @media (max-width: 820px) {
+    header nav { gap: 16px; }
+    .hero { grid-template-rows: 1fr auto auto auto; }
+    .hero .sub { grid-column: 1 / -1; padding-bottom: 20px; }
+    .hero .cta { grid-column: 1 / -1; grid-row: 4; justify-self: start; margin-left: clamp(16px, 2.5vw, 36px); }
+    .tile { min-height: 300px; }
+    .tile svg { width: 52%; }
+    .shape { width: 80vw; right: -30vw; top: -10vw; }
+    .shape2 { width: 36vw; height: 36vw; left: 55%; bottom: 40%; }
+    .t1, .t2, .t3, .t4 { grid-column: 1 / -1; }
+    .row { grid-template-columns: 1fr; gap: 6px; }
+    .about h2, .about div { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#">0xLyn77</a>
+  <nav><a href="#works">作品</a><a href="#diary">日记</a><a href="#about">关于</a><a href="https://github.com/0xLyn77">GitHub</a></nav>
+</header>
+
+<section class="hero">
+  <div class="shape"></div>
+  <div class="shape2"></div>
+  <h1><span>BUILD</span> <span>LEARN</span> <span>WRITE</span></h1>
+  <p class="sub">我是 Lyn。做小作品，写学习日记，把每次进步都摆出来。</p>
+  <a class="cta" href="#works">看看作品 ↓</a>
+</section>
+
+<section class="section" id="works">
+  <h2>作品</h2>
+  <div class="tiles">
+    <a class="tile t1" href="#">
+      <div class="meta">2026.11 · Rust</div>
+      <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="18"/><path d="M100 100 L100 22 A78 78 0 0 1 172 128 Z" fill="#ffd400"/></svg>
+      <div><h3>Pomodoro CLI</h3><p>终端番茄钟，统计每天的专注时长，生成周报。</p></div>
+    </a>
+    <a class="tile t2" href="#">
+      <div class="meta">2026.09 · TypeScript</div>
+      <svg viewBox="0 0 200 200"><rect x="30" y="40" width="120" height="80" fill="#1d3cff"/><rect x="50" y="70" width="120" height="80" fill="#ff4422"/></svg>
+      <div><h3>Markdown 卡片</h3><p>把笔记变成间隔重复的复习卡片。</p></div>
+    </a>
+    <a class="tile t3" href="#">
+      <div class="meta">2026.06 · Canvas</div>
+      <svg viewBox="0 0 200 200"><g fill="#ffd400"><rect x="60" y="40" width="20" height="20"/><rect x="80" y="40" width="20" height="20"/><rect x="40" y="60" width="80" height="20"/><rect x="100" y="60" width="20" height="20"/></g><g fill="#1d3cff"><rect x="60" y="110" width="12" height="30"/><rect x="90" y="120" width="12" height="30"/><rect x="120" y="105" width="12" height="30"/></g></svg>
+      <div><h3>像素天气</h3><p>像素风天气动画，接入公开天气 API。</p></div>
+    </a>
+    <a class="tile t4" href="#">
+      <div class="meta">2026.12 · VitePress</div>
+      <svg viewBox="0 0 200 200"><path d="M20 180 L100 20 L180 180 Z" fill="#1d3cff"/><circle cx="100" cy="130" r="30" fill="#ffd400"/></svg>
+      <div><h3>个人网站</h3><p>就是这里。VitePress 搭建，GitHub Pages 部署。</p></div>
+    </a>
+  </div>
+</section>
+
+<section class="section diary" id="diary">
+  <h2>学习日记</h2>
+  <div class="diary-list">
+    <a class="row" href="#"><time>12.06</time><strong>用 VitePress 搭了个人站的骨架</strong><span>主题继承与自定义布局</span></a>
+    <a class="row" href="#"><time>12.04</time><strong>终于理解了 Rust 的生命周期标注</strong><span>标注描述关系，不延长寿命</span></a>
+    <a class="row" href="#"><time>12.01</time><strong>CSS Grid 的 subgrid 实验</strong><span>跨卡片对齐，一行解决</span></a>
+    <a class="row" href="#"><time>11.28</time><strong>TCP 三次握手画图笔记</strong><span>为什么不是两次</span></a>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="about">
+    <h2>关于我</h2>
+    <div>
+      <p>喜欢把模糊的概念拆成能动手验证的小实验。每周做一个小作品，每天写一篇日记。</p>
+      <ul>
+        <li><b>正在学</b><span>Rust、操作系统</span></li>
+        <li><b>常用工具</b><span>VS Code、Git、Figma</span></li>
+        <li><b>日记</b><span>连续 48 天</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a class="big" href="https://github.com/0xLyn77">GITHUB ↗</a>
+  <small>© 2026 Lyn · 用 VitePress 构建</small>
+</footer>
+</body>
+</html>

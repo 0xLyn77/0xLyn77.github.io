@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0xLyn77 · 终端风</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1110;
+    --panel: #151a18;
+    --line: #26302c;
+    --text: #d6e2dc;
+    --muted: #7f9189;
+    --amber: #ffb547;
+    --green: #7ee2a8;
+    --blue: #8ab4ff;
+    --mono: "JetBrains Mono", "SF Mono", "Menlo", "PingFang SC", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: radial-gradient(1200px 600px at 80% -10%, #1b2420 0%, var(--bg) 60%); color: var(--text); font: 400 15px/1.7 var(--mono); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .shell { width: min(1080px, 100% - 32px); margin: 0 auto; padding: 32px 0 48px; min-height: 100%; display: flex; flex-direction: column; gap: 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-weight: 800; font-size: 1.35rem; color: var(--amber); letter-spacing: -0.02em; }
+  .brand::before { content: "~/"; color: var(--muted); font-weight: 400; }
+  .top nav { display: flex; gap: 24px; font-size: 14px; }
+  .top nav button { all: unset; cursor: pointer; color: var(--muted); transition: color 160ms var(--ease); }
+  .top nav button:hover { color: var(--green); }
+
+  .window { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; background: #3a4440; }
+  .bar i:nth-child(1) { background: #ff6b5f; } .bar i:nth-child(2) { background: #ffbd2e; } .bar i:nth-child(3) { background: #29c840; }
+  .bar span { margin-left: 12px; }
+  #out { flex: 1; padding: 20px 24px; overflow-y: auto; min-height: 60vh; max-height: 72vh; }
+  #out .line { white-space: pre-wrap; word-break: break-word; }
+  .p { color: var(--green); } .a { color: var(--amber); } .m { color: var(--muted); } .b { color: var(--blue); }
+  .ascii { color: var(--amber); font-weight: 600; line-height: 1.15; font-size: clamp(7px, 1.35vw, 14px); margin: 4px 0 16px; }
+  .grid { display: grid; grid-template-columns: 180px 1fr 80px; gap: 0 24px; }
+  .grid > * { padding: 2px 0; }
+  .cmd { color: var(--blue); cursor: pointer; border-bottom: 1px dashed transparent; transition: border-color 160ms var(--ease); }
+  .cmd:hover { border-color: var(--blue); }
+  .inrow { display: flex; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--line); align-items: center; }
+  .inrow input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--amber); }
+  .hint { color: var(--muted); font-size: 13px; text-align: center; }
+  .hint kbd { font: inherit; color: var(--text); background: var(--line); padding: 1px 6px; border-radius: 4px; }
+  .article { border-left: 2px solid var(--amber); padding-left: 16px; margin: 6px 0 10px; max-width: 72ch; }
+  .article h3 { color: var(--amber); font-size: 15px; }
+
+  @media (max-width: 640px) {
+    body { font-size: 13.5px; }
+    .grid { grid-template-columns: 1fr; }
+    .grid > .m:nth-child(3n) { display: none; }
+    .top nav { gap: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div class="brand">0xLyn77</div>
+    <nav>
+      <button data-run="ls works">作品</button>
+      <button data-run="ls diary">日记</button>
+      <button data-run="whoami">关于</button>
+      <a href="https://github.com/0xLyn77">GitHub</a>
+    </nav>
+  </div>
+
+  <div class="window" id="win">
+    <div class="bar"><i></i><i></i><i></i><span>lyn@personal-site: ~</span></div>
+    <div id="out" aria-live="polite"></div>
+    <label class="inrow">
+      <span class="p">lyn@site</span><span class="m">:~$</span>
+      <input id="in" autocomplete="off" spellcheck="false" aria-label="输入命令" placeholder="输入 help 查看命令">
+    </label>
+  </div>
+  <p class="hint">点击蓝色命令或直接输入。<kbd>Tab</kbd> 补全，<kbd>↑</kbd> 历史记录</p>
+</div>
+
+<script>
+const works = [
+  { id: 'pomodoro-cli', desc: 'Rust 写的终端番茄钟，统计每日专注时长', date: '2026.11' },
+  { id: 'md-cards', desc: '把 Markdown 笔记生成间隔重复复习卡片', date: '2026.09' },
+  { id: 'pixel-weather', desc: 'Canvas 像素风天气动画', date: '2026.06' },
+  { id: 'personal-site', desc: '就是这个网站，VitePress + GitHub Pages', date: '2026.12' },
+];
+const diary = [
+  { id: '2026-12-06', title: '用 VitePress 搭了个人站的骨架', body: '今天搞清楚了主题继承：在 .vitepress/theme/index.ts 里 extends DefaultTheme，再用 Layout 插槽塞自己的组件。首页可以完全换成自定义 Vue 组件，文章页继续用默认主题，省掉很多样式工作。' },
+  { id: '2026-12-04', title: '终于理解了 Rust 的生命周期标注', body: '生命周期标注不会让引用活得更久，它只是描述多个引用之间的约束关系，让借用检查器能验证安全。' },
+  { id: '2026-12-01', title: 'CSS Grid 的 subgrid 实验', body: '父网格定义行，子卡片用 grid-template-rows: subgrid 继承，标题和按钮在不同卡片之间自动对齐。' },
+  { id: '2026-11-28', title: 'TCP 三次握手画图笔记', body: '两次握手无法让服务端确认客户端能收到数据，旧的重复连接请求也会造成资源浪费。' },
+];
+const ascii = String.raw`
+  ___       _                _____ _____ 
+ / _ \__  _| |   _   _ _ __ |___  |___  |
+| | | \ \/ / |  | | | | '_ \   / /   / / 
+| |_| |>  <| |__| |_| | | | | / /   / /  
+ \___//_/\_\_____\__, |_| |_|/_/   /_/   
+                 |___/                   `;
+
+const out = document.getElementById('out');
+const input = document.getElementById('in');
+const history = []; let hi = 0;
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const print = (html, cls = 'line') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; };
+const cmd = c => `<span class="cmd" data-run="${c}">${c}</span>`;
+
+const commands = {
+  help() {
+    print(`<span class="a">可用命令</span>
+  ${cmd('whoami')}        关于我
+  ${cmd('ls works')}      列出作品
+  ${cmd('ls diary')}      列出学习日记
+  cat &lt;日期&gt;      阅读一篇日记，例如 ${cmd('cat 2026-12-06')}
+  open &lt;作品&gt;     打开作品详情，例如 ${cmd('open pomodoro-cli')}
+  ${cmd('github')}        打开我的 GitHub
+  ${cmd('clear')}         清屏`);
+  },
+  whoami() {
+    print(`<span class="a">Lyn</span> <span class="m">(0xLyn77)</span>
+喜欢把模糊的概念拆成能动手验证的小实验。
+最近在学：<span class="b">Rust</span> · <span class="b">操作系统</span> · <span class="b">前端工程化</span>
+日记已连续记录 <span class="a">48</span> 天。`);
+  },
+  ls(arg) {
+    if (arg === 'works') {
+      print(`<span class="m">total ${works.length}</span>`);
+      print(works.map(w => `<span>${cmd('open ' + w.id).replace('>open ', '>')}</span><span>${w.desc}</span><span class="m">${w.date}</span>`).join(''), 'grid');
+    } else if (arg === 'diary') {
+      print(`<span class="m">total ${diary.length}</span>`);
+      print(diary.map(d => `<span>${cmd('cat ' + d.id).replace('>cat ', '>')}</span><span>${d.title}</span><span class="m">.md</span>`).join(''), 'grid');
+    } else print(`<span class="b">works/</span>  <span class="b">diary/</span>  about.md`);
+  },
+  cat(arg) {
+    const d = diary.find(x => x.id === arg);
+    if (!d) return print(`<span class="m">cat: ${esc(arg || '')}: 没有这篇日记。试试 ${cmd('ls diary')}</span>`);
+    print(`<div class="article"><h3># ${d.title}</h3><span class="m">${d.id}</span>\n\n${d.body}</div>`);
+  },
+  open(arg) {
+    const w = works.find(x => x.id === arg);
+    if (!w) return print(`<span class="m">open: 找不到 ${esc(arg || '')}。试试 ${cmd('ls works')}</span>`);
+    print(`<div class="article"><h3>${w.id}</h3><span class="m">${w.date}</span>\n${w.desc}\n<a href="https://github.com/0xLyn77">→ 查看源码</a></div>`);
+  },
+  github() { print(`正在打开 <a href="https://github.com/0xLyn77">github.com/0xLyn77</a>`); },
+  clear() { out.innerHTML = ''; },
+};
+
+function run(raw) {
+  const line = raw.trim();
+  print(`<span class="p">lyn@site</span><span class="m">:~$</span> ${esc(line)}`);
+  if (!line) return;
+  history.push(line); hi = history.length;
+  const [name, ...rest] = line.split(/\s+/);
+  const fn = commands[name];
+  fn ? fn(rest.join(' ')) : print(`<span class="m">command not found: ${esc(name)}，输入 ${cmd('help')} 查看可用命令</span>`);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-run]');
+  if (t) { run(t.dataset.run); input.focus(); }
+});
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { run(input.value); input.value = ''; }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) input.value = history[--hi]; }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(history.length, hi + 1); input.value = history[hi] || ''; }
+  else if (e.key === 'Tab') {
+    e.preventDefault();
+    const all = [...Object.keys(commands), 'ls works', 'ls diary', ...diary.map(d => 'cat ' + d.id), ...works.map(w => 'open ' + w.id)];
+    const m = all.filter(c => c.startsWith(input.value));
+    if (m.length === 1) input.value = m[0]; else if (m.length) print(`<span class="m">${m.join('   ')}</span>`);
+  }
+});
+
+// boot
+print(esc(ascii), 'line ascii');
+print(`<span class="m">欢迎来到 Lyn 的个人站。这里有作品和学习日记。</span>`);
+run('whoami');
+run('ls diary');
+print(`<span class="m">输入 ${cmd('help')} 查看全部命令。</span>`);
+</script>
+</body>
+</html>
