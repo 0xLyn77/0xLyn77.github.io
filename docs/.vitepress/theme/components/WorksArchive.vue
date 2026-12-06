@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
-import { data as works, type WorkItem } from '../data/works.data'
-import HoverPreview, { type PreviewTarget } from './HoverPreview.vue'
+import { data as works } from '../data/works.data'
 
 const selectedStack = ref('全部')
-const hovered = ref<PreviewTarget | null>(null)
 
 const stacks = computed(() => {
   const set = new Set<string>()
@@ -19,21 +17,13 @@ const filteredWorks = computed(() => {
   if (selectedStack.value === '全部') return works
   return works.filter((w) => w.stack === selectedStack.value)
 })
-
-function onEnter(w: WorkItem) {
-  hovered.value = { title: w.title, hue: w.hue, cover: w.cover }
-}
-
-function onLeave() {
-  hovered.value = null
-}
 </script>
 
 <template>
   <div class="ed-archive ed-wrap">
     <header class="ed-archive-head">
       <h1>作品</h1>
-      <p>做过的小工具、前端实验与练手项目，共 {{ works.length }} 个。</p>
+      <p>我做过、参与过的项目，共 {{ works.length }} 个。</p>
       <div
         v-if="stacks.length > 2"
         class="ed-segmented ed-filter"
@@ -54,11 +44,7 @@ function onLeave() {
 
     <ul class="ed-works-list">
       <li v-for="w in filteredWorks" :key="w.url">
-        <a
-          :href="withBase(w.url)"
-          @mouseenter="onEnter(w)"
-          @mouseleave="onLeave"
-        >
+        <a :href="withBase(w.url)">
           <div class="ed-work-main">
             <h2>{{ w.title }}</h2>
             <p>{{ w.summary }}</p>
@@ -70,8 +56,6 @@ function onLeave() {
         </a>
       </li>
     </ul>
-
-    <HoverPreview :target="hovered" />
   </div>
 </template>
 

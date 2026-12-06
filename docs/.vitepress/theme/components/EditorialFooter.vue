@@ -1,7 +1,7 @@
 <template>
   <footer class="ed-footer">
     <div class="ed-wrap ed-footer-inner">
-      <span>© 2026 Lyn · 用 VitePress 构建</span>
+      <span>© 0xLyn77</span>
       <a href="https://github.com/0xLyn77" target="_blank" rel="noreferrer">
         github.com/0xLyn77
       </a>

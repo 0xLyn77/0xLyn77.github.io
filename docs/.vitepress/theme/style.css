@@ -138,20 +138,6 @@ body {
   font-weight: 500 !important;
 }
 
-@media (min-width: 768px) {
-  .DocSearch-Button {
-    background-color: var(--ed-surface) !important;
-    border: 1px solid transparent !important;
-    border-radius: 6px !important;
-    height: 36px !important;
-    transition: border-color 160ms var(--ed-ease), background-color 160ms var(--ed-ease) !important;
-  }
-
-  .DocSearch-Button:hover {
-    border-color: var(--ed-line) !important;
-  }
-}
-
 /* Keep sticky layout pushing footer to bottom */
 .Layout {
   min-height: 100dvh;

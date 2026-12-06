@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, withBase } from 'vitepress'
-import { data as diaries } from '../data/diary.data'
 import { data as works } from '../data/works.data'
 
 const route = useRoute()
@@ -12,16 +11,6 @@ function cleanPath(p: string): string {
 
 const context = computed(() => {
   const current = cleanPath(route.path)
-
-  const diaryIndex = diaries.findIndex((d) => cleanPath(withBase(d.url)) === current)
-  if (diaryIndex !== -1) {
-    return {
-      backLabel: '全部日记',
-      backHref: withBase('/diary/'),
-      newer: diaryIndex > 0 ? diaries[diaryIndex - 1] : null,
-      older: diaryIndex < diaries.length - 1 ? diaries[diaryIndex + 1] : null,
-    }
-  }
 
   const workIndex = works.findIndex((w) => cleanPath(withBase(w.url)) === current)
   if (workIndex !== -1) {

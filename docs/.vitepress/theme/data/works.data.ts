@@ -7,8 +7,6 @@ export interface WorkItem {
   sortKey: string
   summary: string
   stack: string
-  hue: number
-  cover?: string
   repo?: string
   demo?: string
 }
@@ -55,8 +53,6 @@ export default createContentLoader('works/*.md', {
           sortKey,
           summary: String(frontmatter.summary ?? ''),
           stack: String(frontmatter.stack ?? ''),
-          hue: typeof frontmatter.hue === 'number' ? frontmatter.hue : 226,
-          cover: frontmatter.cover ? String(frontmatter.cover) : undefined,
           repo: frontmatter.repo ? String(frontmatter.repo) : undefined,
           demo: frontmatter.demo ? String(frontmatter.demo) : undefined,
         }

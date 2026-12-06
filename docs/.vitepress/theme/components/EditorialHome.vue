@@ -1,62 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useData, withBase } from 'vitepress'
-import { data as works, type WorkItem } from '../data/works.data'
-import { data as diaries, type DiaryItem } from '../data/diary.data'
-import HoverPreview, { type PreviewTarget } from './HoverPreview.vue'
+import { computed } from "vue";
+import { useData, withBase } from "vitepress";
+import { data as works } from "../data/works.data";
+import { data as about } from "../data/about.data";
 
-const { frontmatter } = useData()
+const { frontmatter } = useData();
 
-const hovered = ref<PreviewTarget | null>(null)
+const featuredWorks = computed(() => works.slice(0, 6));
 
-const featuredWorks = computed(() => works.slice(0, 6))
+const hasAboutContent = computed(
+  () => about.intro.length > 0 || about.sections.length > 0,
+);
 
-const recentDiaries = computed(() => diaries.slice(0, 8))
-
-const diaryMonths = computed(() => {
-  const groups: Array<{ key: string; label: string; items: DiaryItem[] }> = []
-  for (const item of recentDiaries.value) {
-    let group = groups.find((g) => g.key === item.monthKey)
-    if (!group) {
-      group = { key: item.monthKey, label: item.monthLabel, items: [] }
-      groups.push(group)
-    }
-    group.items.push(item)
-  }
-  return groups
-})
-
-const latestDate = computed(() => {
-  return diaries[0] ? diaries[0].date.replace(/-/g, '.') : ''
-})
-
-const aboutParagraphs = computed<string[]>(() => {
-  if (Array.isArray(frontmatter.value.about) && frontmatter.value.about.length) {
-    return frontmatter.value.about.map(String)
-  }
-  return [
-    '喜欢把模糊的概念拆成能动手验证的小实验。写日记是为了逼自己把「好像懂了」变成「能讲清楚」。',
-    '如果你对某篇日记有想法，欢迎在 GitHub 上找我聊。',
-  ]
-})
-
-const nowItems = computed<string[]>(() => {
-  if (Array.isArray(frontmatter.value.now) && frontmatter.value.now.length) {
-    return frontmatter.value.now.map(String)
-  }
-  return [
-    '系统学习 Rust 和操作系统',
-    '每周完成一个小作品',
-    '把旧笔记整理成文章',
-  ]
-})
-
-function onWorkEnter(w: WorkItem) {
-  hovered.value = { title: w.title, hue: w.hue, cover: w.cover }
+function isExternal(href?: string): boolean {
+  return Boolean(href && /^https?:\/\//i.test(href));
 }
 
-function onWorkLeave() {
-  hovered.value = null
+function resolveHref(href?: string): string {
+  if (!href) return "#";
+  return href.startsWith("/") ? withBase(href) : href;
 }
 </script>
 
@@ -64,10 +26,12 @@ function onWorkLeave() {
   <div class="ed-home">
     <section class="ed-intro ed-wrap">
       <h1>
-        {{ frontmatter.heroLead ?? '写代码，也把学到的东西' }}<em>{{ frontmatter.heroAccent ?? '认真记下来' }}</em>{{ frontmatter.heroSuffix ?? '。' }}
+        {{ frontmatter.heroLead ?? "山高万仞，"
+        }}<em>{{ frontmatter.heroAccent ?? "只登一步。" }}</em
+        >{{ frontmatter.heroSuffix ?? "" }}
       </h1>
       <p>
-        {{ frontmatter.heroSub ?? '我是 Lyn，GitHub 上的 0xLyn77。这里放我做过的小项目，和每天的学习日记。' }}
+        {{ frontmatter.heroSub ?? "这里是 0xLyn77，欢迎拜访。" }}
       </p>
     </section>
 
@@ -79,11 +43,7 @@ function onWorkLeave() {
         </div>
         <ul class="ed-works">
           <li v-for="w in featuredWorks" :key="w.url">
-            <a
-              :href="withBase(w.url)"
-              @mouseenter="onWorkEnter(w)"
-              @mouseleave="onWorkLeave"
-            >
+            <a :href="withBase(w.url)">
               <h3>{{ w.title }}</h3>
               <p>{{ w.summary }}</p>
               <time>{{ w.date }}</time>
@@ -93,74 +53,106 @@ function onWorkLeave() {
       </div>
     </section>
 
-    <section class="ed-sec" id="diary">
-      <div class="ed-wrap ed-diary">
-        <aside>
-          <h2>学习日记</h2>
-          <p class="ed-aside-lead">每天写一点，记录卡住的地方和想通的瞬间。</p>
-          <p v-if="diaries.length">
-            已记录 {{ diaries.length }} 篇，最近更新于 {{ latestDate }}。
-          </p>
-          <a class="ed-aside-link" :href="withBase('/diary/')">浏览全部日记</a>
-        </aside>
-        <div>
-          <div v-for="group in diaryMonths" :key="group.key" class="ed-month">
-            <h3>{{ group.label }}</h3>
-            <a
-              v-for="item in group.items"
-              :key="item.url"
-              class="ed-entry"
-              :href="withBase(item.url)"
+    <section v-if="hasAboutContent" class="ed-sec" id="about">
+      <div class="ed-wrap ed-about">
+        <div class="ed-about-head">
+          <h2>{{ about.title }}</h2>
+        </div>
+
+        <div class="ed-about-body">
+          <div v-if="about.intro.length" class="ed-about-intro">
+            <p v-for="(para, i) in about.intro" :key="i">
+              <template v-for="(tok, j) in para" :key="j">
+                <a
+                  v-if="tok.type === 'link'"
+                  :href="resolveHref(tok.href)"
+                  :target="isExternal(tok.href) ? '_blank' : undefined"
+                  :rel="isExternal(tok.href) ? 'noreferrer' : undefined"
+                  >{{ tok.text }}</a
+                >
+                <strong v-else-if="tok.type === 'strong'">{{
+                  tok.text
+                }}</strong>
+                <code v-else-if="tok.type === 'code'">{{ tok.text }}</code>
+                <template v-else>{{ tok.text }}</template>
+              </template>
+            </p>
+          </div>
+
+          <div
+            v-for="(sec, idx) in about.sections"
+            :key="idx"
+            class="ed-about-group"
+          >
+            <h3 v-if="sec.heading">{{ sec.heading }}</h3>
+
+            <p
+              v-for="(para, pIdx) in sec.paragraphs"
+              :key="`p-${pIdx}`"
+              class="ed-about-para"
             >
-              <time>{{ item.shortDate }}</time>
-              <div>
-                <strong>{{ item.title }}</strong>
-                <span>{{ item.summary }}</span>
-              </div>
-            </a>
+              <template v-for="(tok, j) in para" :key="j">
+                <a
+                  v-if="tok.type === 'link'"
+                  :href="resolveHref(tok.href)"
+                  :target="isExternal(tok.href) ? '_blank' : undefined"
+                  :rel="isExternal(tok.href) ? 'noreferrer' : undefined"
+                  >{{ tok.text }}</a
+                >
+                <strong v-else-if="tok.type === 'strong'">{{
+                  tok.text
+                }}</strong>
+                <code v-else-if="tok.type === 'code'">{{ tok.text }}</code>
+                <template v-else>{{ tok.text }}</template>
+              </template>
+            </p>
+
+            <ul v-if="sec.items.length" class="ed-about-list">
+              <li v-for="(item, lIdx) in sec.items" :key="`i-${lIdx}`">
+                <template v-for="(tok, j) in item" :key="j">
+                  <a
+                    v-if="tok.type === 'link'"
+                    :href="resolveHref(tok.href)"
+                    :target="isExternal(tok.href) ? '_blank' : undefined"
+                    :rel="isExternal(tok.href) ? 'noreferrer' : undefined"
+                    >{{ tok.text }}</a
+                  >
+                  <strong v-else-if="tok.type === 'strong'">{{
+                    tok.text
+                  }}</strong>
+                  <code v-else-if="tok.type === 'code'">{{ tok.text }}</code>
+                  <template v-else>{{ tok.text }}</template>
+                </template>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
-
-    <section class="ed-sec" id="about">
-      <div class="ed-wrap ed-about">
-        <div>
-          <h2 class="ed-about-title">关于我</h2>
-          <p v-for="(para, i) in aboutParagraphs" :key="i">{{ para }}</p>
-          <a class="ed-more-link" :href="withBase('/about')">了解更多</a>
-        </div>
-        <div class="ed-now">
-          <h3>最近在做</h3>
-          <ul>
-            <li v-for="(item, i) in nowItems" :key="i">{{ item }}</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <HoverPreview :target="hovered" />
   </div>
 </template>
 
 <style scoped>
 .ed-home {
+  --ed-rail: clamp(200px, 28%, 340px);
+  --ed-gap: clamp(24px, 4vw, 48px);
   color: var(--ed-ink);
 }
 
 .ed-intro {
-  padding: clamp(56px, 9.5vw, 120px) 0 clamp(48px, 7vw, 92px);
+  padding: clamp(56px, 8.5vw, 108px) 0 clamp(44px, 6vw, 76px);
 }
 
 .ed-intro h1 {
   font-family: var(--ed-serif);
   font-weight: 400;
   font-size: clamp(2.25rem, 6.8vw, 6.25rem);
-  line-height: 1.04;
+  line-height: 1.06;
   letter-spacing: -0.035em;
   max-width: 11em;
   margin: 0;
   color: var(--ed-ink);
+  text-wrap: balance;
 }
 
 .ed-intro h1 em {
@@ -169,7 +161,7 @@ function onWorkLeave() {
 }
 
 .ed-intro p {
-  margin-top: 32px;
+  margin: 28px 0 0;
   max-width: 46ch;
   color: var(--ed-muted);
   font-size: var(--ed-text-body);
@@ -177,16 +169,20 @@ function onWorkLeave() {
 }
 
 .ed-sec {
-  padding: clamp(48px, 7vw, 96px) 0;
+  padding: clamp(44px, 6vw, 84px) 0;
   border-top: 1px solid var(--ed-line);
   scroll-margin-top: 72px;
+}
+
+.ed-sec:last-child {
+  padding-bottom: clamp(56px, 7vw, 96px);
 }
 
 .ed-sec-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 40px;
+  margin-bottom: 36px;
   gap: 24px;
 }
 
@@ -200,21 +196,19 @@ h2 {
   color: var(--ed-ink);
 }
 
-.ed-sec-head a,
-.ed-aside-link,
-.ed-more-link {
+.ed-sec-head a {
   display: inline-block;
   font-size: var(--ed-text-sm);
   color: var(--ed-muted);
   text-decoration: none;
   border-bottom: 1px solid var(--ed-line);
   padding-bottom: 2px;
-  transition: color 160ms var(--ed-ease), border-color 160ms var(--ed-ease);
+  transition:
+    color 160ms var(--ed-ease),
+    border-color 160ms var(--ed-ease);
 }
 
-.ed-sec-head a:hover,
-.ed-aside-link:hover,
-.ed-more-link:hover {
+.ed-sec-head a:hover {
   color: var(--ed-accent);
   border-color: var(--ed-accent);
 }
@@ -227,14 +221,17 @@ h2 {
 
 .ed-works li a {
   display: grid;
-  grid-template-columns: 1.2fr 2fr auto;
-  gap: 32px;
+  grid-template-columns: var(--ed-rail) minmax(0, 1fr) auto;
+  column-gap: var(--ed-gap);
+  row-gap: 8px;
   align-items: baseline;
   padding: 28px 0;
   border-bottom: 1px solid var(--ed-line);
   color: inherit;
   text-decoration: none;
-  transition: padding-left 220ms var(--ed-ease), color 160ms var(--ed-ease);
+  transition:
+    padding-left 220ms var(--ed-ease),
+    color 160ms var(--ed-ease);
 }
 
 .ed-works li:first-child a {
@@ -269,149 +266,99 @@ h2 {
   white-space: nowrap;
 }
 
-.ed-diary {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 48px;
-}
-
-.ed-diary aside {
-  color: var(--ed-muted);
-  font-size: var(--ed-text-sm);
-  position: sticky;
-  top: 104px;
-  align-self: start;
-}
-
-.ed-aside-lead {
-  margin-top: 16px;
-}
-
-.ed-diary aside p {
-  margin-bottom: 12px;
-  line-height: 1.65;
-}
-
-.ed-aside-link {
-  margin-top: 8px;
-}
-
-.ed-month {
-  margin-bottom: 40px;
-}
-
-.ed-month:last-child {
-  margin-bottom: 0;
-}
-
-.ed-month h3 {
-  font-family: var(--ed-sans);
-  font-weight: 600;
-  font-size: var(--ed-text-sm);
-  line-height: 1;
-  color: var(--ed-muted);
-  margin: 0 0 8px;
-}
-
-.ed-entry {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 24px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--ed-line);
-  color: inherit;
-  text-decoration: none;
-}
-
-.ed-entry time {
-  color: var(--ed-muted);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--ed-text-sm);
-  padding-top: 3px;
-}
-
-.ed-entry strong {
-  font-weight: 500;
-  font-size: var(--ed-text-body);
-  display: block;
-  color: var(--ed-ink);
-  transition: color 160ms var(--ed-ease);
-}
-
-.ed-entry:hover strong {
-  color: var(--ed-accent);
-}
-
-.ed-entry span {
-  display: block;
-  margin-top: 2px;
-  color: var(--ed-muted);
-  font-size: var(--ed-text-sm);
-  line-height: 1.55;
-}
-
 .ed-about {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
+  grid-template-columns: var(--ed-rail) minmax(0, 1fr);
+  column-gap: var(--ed-gap);
+  row-gap: 24px;
   align-items: start;
 }
 
-.ed-about-title {
-  margin-bottom: 24px;
+.ed-about-body {
+  padding-top: 10px;
+  min-width: 0;
 }
 
-.ed-about p {
-  max-width: 58ch;
+.ed-about-intro p,
+.ed-about-para {
+  max-width: 56ch;
   font-size: var(--ed-text-body);
-  line-height: 1.7;
+  line-height: 1.75;
+  color: var(--ed-ink);
   margin: 0;
 }
 
-.ed-about p + p {
-  margin-top: 16px;
+.ed-about-intro p + p,
+.ed-about-para + .ed-about-para {
+  margin-top: 14px;
 }
 
-.ed-more-link {
-  margin-top: 24px;
+.ed-about-group {
+  margin-top: 36px;
 }
 
-.ed-now {
-  background-color: var(--ed-surface);
-  padding: 32px;
-  border-radius: 6px;
+.ed-about-group:first-child {
+  margin-top: 0;
 }
 
-.ed-now h3 {
+.ed-about-group h3 {
   font-family: var(--ed-sans);
   font-weight: 500;
-  font-size: var(--ed-text-body);
-  line-height: 1.3;
+  font-size: var(--ed-text-sm);
+  line-height: 1.4;
+  color: var(--ed-muted);
   margin: 0 0 12px;
-  color: var(--ed-ink);
 }
 
-.ed-now ul {
+.ed-about-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  color: var(--ed-muted);
 }
 
-.ed-now li {
-  padding: 10px 0;
+.ed-about-para + .ed-about-list {
+  margin-top: 16px;
+}
+
+.ed-about-list li {
+  padding: 16px 0;
   border-bottom: 1px solid var(--ed-line);
   font-size: var(--ed-text-body);
+  line-height: 1.6;
+  color: var(--ed-ink);
 }
 
-.ed-now li:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.ed-about-list li:first-child {
+  border-top: 1px solid var(--ed-line);
+}
+
+.ed-about-body a {
+  color: var(--ed-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--ed-accent) 35%, transparent);
+  transition: text-decoration-color 160ms var(--ed-ease);
+}
+
+.ed-about-body a:hover {
+  text-decoration-color: var(--ed-accent);
+}
+
+.ed-about-body strong {
+  font-weight: 500;
+  color: var(--ed-ink);
+}
+
+.ed-about-body code {
+  font-size: var(--ed-text-sm);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--ed-surface);
 }
 
 @media (max-width: 760px) {
   .ed-works li a {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -419,18 +366,17 @@ h2 {
     padding-left: 0;
   }
 
-  .ed-diary,
   .ed-about {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
   }
 
-  .ed-diary aside {
-    position: static;
+  .ed-about-body {
+    padding-top: 0;
   }
 
-  .ed-now {
-    padding: 24px;
+  .ed-about-group {
+    margin-top: 28px;
   }
 }
 </style>

@@ -1,6 +1,6 @@
 # Lyn (0xLyn77) 个人网站
 
-基于 VitePress 1.x 与极简编辑风主题构建，用于展示个人作品和日常学习日记。
+基于 VitePress 1.x 与极简编辑风主题构建，用于展示个人作品与代码实验。
 
 ## 本地运行
 
@@ -20,23 +20,6 @@ npm run docs:preview
 
 ## 日常维护
 
-### 写一篇新日记
-
-在 `docs/diary/` 目录下新建 Markdown 文件，例如 `2026-12-07-rust-traits.md`：
-
-```markdown
----
-title: Rust Trait 笔记
-date: 2026-12-07
-tags: [Rust]
-summary: 一句话摘要，会显示在首页和日记归档列表里。
----
-
-正文直接从这里开始写，不需要再重复写一级标题。
-```
-
-保存后首页、日记归档页、标签筛选和上下篇导航都会自动更新。
-
 ### 添加一个新作品
 
 在 `docs/works/` 目录下新建 Markdown 文件，例如 `my-tool.md`：
@@ -46,19 +29,17 @@ summary: 一句话摘要，会显示在首页和日记归档列表里。
 title: My Tool
 date: 2026-12
 stack: TypeScript
-hue: 210
 summary: 一句话介绍这个作品解决什么问题。
 repo: https://github.com/0xLyn77/my-tool
-# 可选：自定义悬停预览图，图片放到 docs/public/covers/ 下
-# cover: /covers/my-tool.png
 ---
 
 详细说明这个项目的背景、功能与收获。
 ```
 
-### 修改首页文案和「最近在做」
+### 修改首页文案和关于我
 
-直接编辑 `docs/index.md` 顶部的 frontmatter 字段即可，无需改动组件代码。
+- 首页顶部标语直接编辑 `docs/index.md` 的 frontmatter 字段即可。
+- 首页的「关于我」区块会自动同步 `docs/about.md` 的标题、简介与二级标题列表，只需维护 `docs/about.md` 一处。
 
 ## 部署到 GitHub Pages
 
