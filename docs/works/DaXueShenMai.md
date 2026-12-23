@@ -10,7 +10,7 @@ repo: https://github.com/0xLyn77/DaXueShenMai
 
 | Skill                                        | 用途                                           |
 | -------------------------------------------- | ---------------------------------------------- |
-| [dxsm-english](skills/dxsm-english/SKILL.md) | 英语一、二大小作文与英译汉批改、练习评分与复盘 |
+| [dxsm-english](https://github.com/0xLyn77/DaXueShenMai/blob/main/skills/dxsm-english/SKILL.md) | 英语一、二大小作文与英译汉批改、练习评分与复盘 |
 
 ## 使用
 
